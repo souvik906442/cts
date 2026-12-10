@@ -18,7 +18,10 @@ class MainActivity : Activity() {
                 2. Scope: tick Google (com.google.android.googlequicksearchbox).
                 3. Force stop the Google app (or reboot).
                 4. Settings > Default apps > Digital assistant > Google.
-                5. Long-press home / nav bar.
+                5. Long-press home / nav bar,
+                   or add the "Circle to Search" tile:
+                   swipe down the quick panel > edit (pencil) > drag the tile in,
+                   then tap it on any screen.
 
                 The Google app will see: Google Pixel 9 Pro (caiman).
             """.trimIndent()

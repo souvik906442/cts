@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">CTS Spoof</string>
+    <string name="tile_label">Circle to Search</string>
 </resources>
