@@ -7,11 +7,8 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
 /**
- * Quick Settings tile. Tap it to start Circle to Search on the current screen.
- *
- * With root: closes the panel, waits a moment, then sends the assist key
- * (KEYCODE_ASSIST = 219), the same thing a hardware assist key does.
- * Without root: closes the panel and starts the default assistant.
+ * Quick Settings tile. Tap it: the panel closes, then an invisible activity
+ * starts Circle to Search (see Trigger.kt). No root needed.
  */
 class CtsTileService : TileService() {
 
@@ -22,39 +19,16 @@ class CtsTileService : TileService() {
         }
     }
 
+    @Suppress("DEPRECATION")
     override fun onClick() {
         super.onClick()
-        unlockAndRun {
-            if (!viaRoot()) viaAssistIntent()
-        }
-    }
-
-    private fun viaRoot(): Boolean {
-        return try {
-            val p = Runtime.getRuntime().exec(
-                arrayOf("su", "-c", "cmd statusbar collapse; sleep 0.5; input keyevent 219")
-            )
-            // Do not wait for it: the command takes about a second.
-            Thread { try { p.waitFor() } catch (_: Throwable) {} }.start()
-            true
-        } catch (_: Throwable) {
-            false
-        }
-    }
-
-    @Suppress("DEPRECATION")
-    private fun viaAssistIntent() {
-        val intent = Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try {
-            if (Build.VERSION.SDK_INT >= 34) {
-                val pi = PendingIntent.getActivity(
-                    this, 0, intent, PendingIntent.FLAG_IMMUTABLE
-                )
-                startActivityAndCollapse(pi)
-            } else {
-                startActivityAndCollapse(intent)
-            }
-        } catch (_: Throwable) {
+        val intent = Intent(this, TriggerActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        if (Build.VERSION.SDK_INT >= 34) {
+            val pi = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+            startActivityAndCollapse(pi)
+        } else {
+            startActivityAndCollapse(intent)
         }
     }
 }
